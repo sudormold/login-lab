@@ -33,7 +33,7 @@ actions.
 
 1. **Get the code**
    ```bash
-   git clone https://github.com/<your-username>/login-lab.git
+   git clone https://github.com/sudormold/login-lab.git
    cd login-lab
    ```
    Alternatively, download the ZIP from GitHub, extract it, and open a
