@@ -25,7 +25,7 @@ actions.
 
 ## Requirements
 
-- Python 3.9 or newer
+- Python 3.13.1 or newer
 - pip
 - Git (only needed to clone the repository)
 
