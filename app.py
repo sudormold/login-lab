@@ -94,10 +94,15 @@ def security_headers(resp):
     return resp
 
 
-def render_login(error=None, status=200):
+def render_login():
     session.setdefault("csrf", secrets.token_urlsafe(32))
-    return render_template("login.html", csrf=session["csrf"],
-                           error=error), status
+    error = session.pop("login_error", None)
+    return render_template("login.html", csrf=session["csrf"], error=error)
+
+
+def fail_login(message):
+    session["login_error"] = message
+    return redirect(url_for("login"))
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -117,23 +122,23 @@ def login():
         is_locked(FAILS, key, MAX_FAILS, WINDOW)
         or is_locked(IP_FAILS, ip, IP_MAX_FAILS, IP_WINDOW)
     ):
-        return render_login("Too many attempts. Try again later.", 429)
+        return fail_login("Too many attempts. Try again later.")
 
     user = USERS.get(username)
 
     if VULN:
         # Weakness: distinct messages allow username enumeration.
         if user is None:
-            return render_login("Unknown user.", 401)
+            return fail_login("Unknown user.")
         if not check_password_hash(user["hash"], password):
-            return render_login("Wrong password.", 401)
+            return fail_login("Wrong password.")
     else:
         valid = check_password_hash(
             user["hash"] if user else DUMMY_HASH, password)
         if not (user and valid):
             record_failure(FAILS, key, WINDOW)
             record_failure(IP_FAILS, ip, IP_WINDOW)
-            return render_login("Invalid username or password.", 401)
+            return fail_login("Invalid username or password.")
 
     FAILS.pop(key, None)
     session.clear()  # prevents session fixation
